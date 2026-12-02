@@ -89,4 +89,7 @@ CSR5Matrix *coo_to_csr5(const TSparseMatrix *m, int omega, int sigma);
 // Give back all the memory of a CSR5 matrix.
 void free_csr5(CSR5Matrix *c);
 
+//Sequential sparse matrix-vector multiplication
+void spmv_sequential(const CSR5Matrix *A, const double *x, double *y);
+
 #endif

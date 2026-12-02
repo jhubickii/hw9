@@ -388,3 +388,92 @@ fail:
     free_csr5(c);
     return NULL;
 }
+
+
+// Person 2 - Sequential CSR5 SpMV 
+
+void spmv_sequential(const CSR5Matrix *A, const double *x, double *y) {
+
+    if (A == NULL || x == NULL || y == NULL) {
+        return;
+    }
+
+    // Initialize the output vector to zero
+    for (unsigned int i = 0; i < A->nrows; i++) {
+        y[i] = 0.0;
+    }
+
+    // Calculate the number of nonzeros in each complete tile
+    int omega = A->omega;
+    int sigma = A->sigma;
+    int T = omega * sigma;
+
+    // Loop through each complete CSR5 tile
+    for (int t = 0; t < A->num_tiles; t++) {
+
+        // Get the starting row of the tile
+        int tile_row = CSR5_ROW(A->tile_ptr[t]);
+
+        // Check whether the tile contains empty rows
+        int has_empty = CSR5_HAS_EMPTY(A->tile_ptr[t]);
+
+        // Loop through each lane in the tile
+        for (int lane = 0; lane < omega; lane++) {
+
+            int descriptor = t * omega + lane;
+
+            unsigned int flags = A->bit_flag[descriptor];
+
+            // Number of row segments before this lane
+            int seg = A->y_offset[descriptor] - 1;
+
+            // Loop through each nonzero element in the lane
+            for (int j = 0; j < sigma; j++) {
+
+                // Check whether this element starts a new row
+                if ((flags >> j) & 1u) {
+                    seg++;
+                }
+
+                int row;
+
+                // Determine the actual row of the element
+                if (has_empty) {
+                    row = tile_row +
+                          A->empty_offset[A->empty_start[t] + seg];
+                } else {
+                    row = tile_row + seg;
+                }
+
+                // Find the element in the transposed tile
+                int idx = t * T + j * omega + lane;
+
+                // Multiply and accumulate into the output vector
+                y[row] += A->val[idx] * x[A->col_idx[idx]];
+            }
+        }
+    }
+
+    // Process remaining nonzeros in the CSR tail
+    if ((unsigned int)A->tail_start < A->nnz) {
+
+        unsigned int first_row = CSR5_ROW(A->tile_ptr[A->num_tiles]);
+
+        for (unsigned int row = first_row; row < A->nrows; row++) {
+
+            int start = A->row_ptr[row];
+            int end = A->row_ptr[row + 1];
+
+            // Avoid processing elements already handled by full tiles
+            if (start < A->tail_start) {
+                start = A->tail_start;
+            }
+
+            // Process the remaining elements in normal CSR order
+            for (int j = start; j < end; j++) {
+                y[row] += A->val[j] * x[A->col_idx[j]];
+            }
+        }
+    }
+}
+

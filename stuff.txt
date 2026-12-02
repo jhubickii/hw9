@@ -1,63 +1,58 @@
-name: mhd4800a
-Num Rows 	4,800
-Num Cols 	4,800
-Nonzeros 	102,252
-
+SMALL 1 - mhd4800a
+Rows: 4,800
+Cols: 4,800
+Nonzeros: 102,252
 https://sparse.tamu.edu/Bai/mhd4800a
-^ small 1
 
-note to self:
-for steps hw9 thing not done 14-20 so far
-
-SMALL 2 — LeGresley_4908
+SMALL 2 - LeGresley_4908
 Rows: 4,908
 Columns: 4,908
 Nonzeros: 30,482
 https://sparse.tamu.edu/LeGresley/LeGresley_4908
 
-SMALL 3 — mhd4800b
+SMALL 3 - mhd4800b
 Rows: 4,800
 Columns: 4,800
 Nonzeros: 27,520
 https://sparse.tamu.edu/Bai/mhd4800b
 
-MEDIUM 1 — GT01R
+MEDIUM 1 - GT01R
 Rows: 7,980
 Columns: 7,980
 Nonzeros: 430,909
 https://sparse.tamu.edu/Fluorem/GT01R
 
-MEDIUM 2 — nopss_11k
+MEDIUM 2 - nopss_11k
 Rows: 11,685
 Columns: 11,685
 Nonzeros: 44,941
 https://sparse.tamu.edu/Rommes/nopss_11k
 
-MEDIUM 3 — lowThrust_13
+MEDIUM 3 - lowThrust_13
 Rows: 18,476
 Columns: 18,476
 Nonzeros: 224,897
 https://sparse.tamu.edu/VDOL/lowThrust_13
 
-MEDIUM 4 — LF10000
+MEDIUM 4 - LF10000
 Rows: 19,998
 Columns: 19,998
 Nonzeros: 99,982
 https://sparse.tamu.edu/Oberwolfach/LF10000
 
-LARGE 1 — Goodwin_054
+LARGE 1 - Goodwin_054
 Rows: 32,510
 Columns: 32,510
 Nonzeros: 1,030,878
 https://sparse.tamu.edu/Goodwin/Goodwin_054
 
-LARGE 2 — SiO
+LARGE 2 - SiO
 Rows: 33,401
 Columns: 33,401
 Nonzeros: 1,317,655
 https://sparse.tamu.edu/PARSEC/SiO
 
-LARGE 3 — bbmat
+LARGE 3 - bbmat
 Rows: 38,744
 Columns: 38,744
 Nonzeros: 1,771,722

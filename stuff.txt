@@ -51,17 +51,14 @@ Columns: 32,510
 Nonzeros: 1,030,878
 https://sparse.tamu.edu/Goodwin/Goodwin_054
 
-LARGE 2 — mixtank_new
-Rows: 29,957
-Columns: 29,957
-Nonzeros: 1,990,919
-https://sparse.tamu.edu/POLYFLOW/mixtank_new
+LARGE 2 — SiO
+Rows: 33,401
+Columns: 33,401
+Nonzeros: 1,317,655
+https://sparse.tamu.edu/PARSEC/SiO
 
 LARGE 3 — bbmat
 Rows: 38,744
 Columns: 38,744
 Nonzeros: 1,771,722
 https://sparse.tamu.edu/Simon/bbmat
-
-Count check: 3 small, 4 medium, 3 large = 10 matrices. All are square and real-valued.
-Before benchmarking, check that the loader handles symmetric Matrix Market files (mhd4800b, lowThrust_13, LF10000) and explicit zero entries (mixtank_new).

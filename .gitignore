@@ -1,0 +1,7 @@
+/bench-seq
+/bench-par
+/bench-seq.exe
+/bench-par.exe
+/datasets/
+/results/
+/__pycache__/

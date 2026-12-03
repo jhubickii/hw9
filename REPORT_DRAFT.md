@@ -25,11 +25,11 @@ All ten matrices come from the SuiteSparse Matrix Collection. Nonzero counts bel
 
 | Property | Personal laptop | University lab computer |
 |---|---|---|
-| CPU | Intel Core i7-1160G7 | To record |
-| Physical cores | 4 | To record |
-| Logical processors | 8 | To record |
-| RAM | 15.73 GiB visible to Windows | To record |
-| OS | Windows 11 Pro, build 26300.10075 | To record |
+| CPU | Intel Core i7-1160G7 | Intel Core i7-14700 (2.10 GHz base) |
+| Physical cores | 4 | 20 |
+| Logical processors | 8 | 28 |
+| RAM | 15.73 GiB visible to Windows | 16.0 GB installed (15.7 GB usable) |
+| OS | Windows 11 Pro, build 26300.10075 | Windows 11 Enterprise 26H2, build 26300.9974 |
 | Benchmark runtime and compiler | Record the runtime and compiler used for final runs | To record |
 
 ## Method

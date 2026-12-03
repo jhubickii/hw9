@@ -92,4 +92,12 @@ void free_csr5(CSR5Matrix *c);
 //Sequential sparse matrix-vector multiplication
 void spmv_sequential(const CSR5Matrix *A, const double *x, double *y);
 
+//Multithreaded sparse matrix-vector multiplication
+void spmv_parallel(
+    const CSR5Matrix *A,
+    const double *x,
+    double *y,
+    int num_threads
+);
+
 #endif

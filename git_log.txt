@@ -1,3 +1,25 @@
+commit eaadede37df7687851efd64fb9c0eb21ee067b8e
+Author:     jhubickii <jewzyjesse@gmail.com>
+AuthorDate: 2026-12-04T15:45:20-05:00
+Commit:     jhubickii <jewzyjesse@gmail.com>
+CommitDate: 2026-12-04T15:45:20-05:00
+
+    Use a simpler layout and wording for the HW9 report
+
+ report.pdf | Bin 9509 -> 9353 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 8e3add1ccc02ebcbb8bab82145401c8b2c36eb9d
+Author:     jhubickii <jewzyjesse@gmail.com>
+AuthorDate: 2026-12-04T15:43:52-05:00
+Commit:     jhubickii <jewzyjesse@gmail.com>
+CommitDate: 2026-12-04T15:43:52-05:00
+
+    Include HW9 development history for Gradescope
+
+ git_log.txt | 239 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 239 insertions(+)
+
 commit b83393872f06f769ad54deb37decb9856ad5cfff
 Author:     jhubickii <jewzyjesse@gmail.com>
 AuthorDate: 2026-12-04T15:43:33-05:00

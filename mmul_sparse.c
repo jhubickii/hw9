@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <pthread.h>
 #include "matrix.h"
 #include "mmio.h"
 
@@ -477,3 +478,213 @@ void spmv_sequential(const CSR5Matrix *A, const double *x, double *y) {
     }
 }
 
+
+/* Person 3 - Multithreaded CSR5 SpMV */
+
+/* Information each thread needs to process its part of the matrix */
+typedef struct {
+    const CSR5Matrix *A;
+    const double *x;
+    double *local_y;
+    int tid;
+    int num_threads;
+} CSR5Worker;
+
+
+/* Each thread processes its assigned CSR5 tiles */
+static void *spmv_worker(void *arg) {
+
+    CSR5Worker *worker = (CSR5Worker *)arg;
+
+    const CSR5Matrix *A = worker->A;
+    const double *x = worker->x;
+    double *y = worker->local_y;
+
+    int tid = worker->tid;
+    int num_threads = worker->num_threads;
+
+    int omega = A->omega;
+    int sigma = A->sigma;
+    int T = omega * sigma;
+
+    // Process the complete CSR5 tiles
+    for (int t = tid; t < A->num_tiles; t += num_threads) {
+
+        int tile_row = CSR5_ROW(A->tile_ptr[t]);
+        int has_empty = CSR5_HAS_EMPTY(A->tile_ptr[t]);
+
+        for (int lane = 0; lane < omega; lane++) {
+
+            int descriptor = t * omega + lane;
+            unsigned int flags = A->bit_flag[descriptor];
+
+            int seg = A->y_offset[descriptor] - 1;
+
+            for (int j = 0; j < sigma; j++) {
+
+                if ((flags >> j) & 1u) {
+                    seg++;
+                }
+
+                int row;
+
+                if (has_empty) {
+                    row = tile_row +
+                          A->empty_offset[A->empty_start[t] + seg];
+                } else {
+                    row = tile_row + seg;
+                }
+
+                int idx = t * T + j * omega + lane;
+
+                y[row] += A->val[idx] * x[A->col_idx[idx]];
+            }
+        }
+    }
+
+    // Process the remaining nonzeros in the CSR tail
+    if ((unsigned int)A->tail_start < A->nnz) {
+
+        unsigned int first_row =
+            CSR5_ROW(A->tile_ptr[A->num_tiles]);
+
+        for (unsigned int row = first_row + tid;
+             row < A->nrows;
+             row += num_threads) {
+
+            int start = A->row_ptr[row];
+            int end = A->row_ptr[row + 1];
+
+            if (start < A->tail_start) {
+                start = A->tail_start;
+            }
+
+            for (int j = start; j < end; j++) {
+                y[row] += A->val[j] * x[A->col_idx[j]];
+            }
+        }
+    }
+
+    return NULL;
+}
+
+
+/* Run CSR5 SpMV using multiple threads */
+void spmv_parallel(
+    const CSR5Matrix *A,
+    const double *x,
+    double *y,
+    int num_threads
+) {
+
+    if (A == NULL || x == NULL || y == NULL) {
+        return;
+    }
+
+    if (num_threads <= 0) {
+        spmv_sequential(A, x, y);
+        return;
+    }
+
+    // Allocate space for the threads and their information
+    pthread_t *threads =
+        malloc((size_t)num_threads * sizeof(pthread_t));
+
+    CSR5Worker *workers =
+        malloc((size_t)num_threads * sizeof(CSR5Worker));
+
+    double **partial_y =
+        malloc((size_t)num_threads * sizeof(double *));
+
+    if (threads == NULL || workers == NULL || partial_y == NULL) {
+        free(threads);
+        free(workers);
+        free(partial_y);
+        spmv_sequential(A, x, y);
+        return;
+    }
+
+    // Give each thread its own output vector
+    for (int i = 0; i < num_threads; i++) {
+
+        partial_y[i] =
+            calloc((size_t)A->nrows, sizeof(double));
+
+        if (partial_y[i] == NULL) {
+
+            for (int j = 0; j < i; j++) {
+                free(partial_y[j]);
+            }
+
+            free(threads);
+            free(workers);
+            free(partial_y);
+
+            spmv_sequential(A, x, y);
+            return;
+        }
+    }
+
+    // Create the threads
+    int created = 0;
+
+    for (int i = 0; i < num_threads; i++) {
+
+        workers[i].A = A;
+        workers[i].x = x;
+        workers[i].local_y = partial_y[i];
+        workers[i].tid = i;
+        workers[i].num_threads = num_threads;
+
+        if (pthread_create(
+                &threads[i],
+                NULL,
+                spmv_worker,
+                &workers[i]
+            ) != 0) {
+
+            break;
+        }
+
+        created++;
+    }
+
+    // Wait for all the successfully created threads
+    for (int i = 0; i < created; i++) {
+        pthread_join(threads[i], NULL);
+    }
+
+    // If a thread couldn't be created, use the sequential version
+    if (created != num_threads) {
+
+        for (int i = 0; i < num_threads; i++) {
+            free(partial_y[i]);
+        }
+
+        free(threads);
+        free(workers);
+        free(partial_y);
+
+        spmv_sequential(A, x, y);
+        return;
+    }
+
+    // Combine the results from each thread
+    for (unsigned int row = 0; row < A->nrows; row++) {
+
+        y[row] = 0.0;
+
+        for (int i = 0; i < num_threads; i++) {
+            y[row] += partial_y[i][row];
+        }
+    }
+
+    // Free allocated memory
+    for (int i = 0; i < num_threads; i++) {
+        free(partial_y[i]);
+    }
+
+    free(threads);
+    free(workers);
+    free(partial_y);
+}

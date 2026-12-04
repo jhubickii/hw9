@@ -45,7 +45,7 @@ Each computer completed all 180 trials. The laptop peaked at 2.01x on SiO at fou
 
 All tested results met the roundoff-aware check. On both computers LF10000 exceeded the strict 1e-7 absolute threshold, with a maximum absolute difference of 0.015625.
 
-[Final report and charts](Report.pdf) · [Raw and summarized measurements](measurements/)
+[Final report and charts](report.pdf) · [Raw and summarized measurements](measurements/)
 
 ## Discussion
 

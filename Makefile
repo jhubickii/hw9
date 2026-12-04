@@ -13,13 +13,15 @@ SEQ = bench-seq$(EXE)
 PAR = bench-par$(EXE)
 
 .PHONY: all parallel clean
-all: $(SEQ)
+all: $(SEQ) $(PAR)
 
-$(SEQ): bench_spmv.c $(CORE) $(HEADERS)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -o $@ bench_spmv.c $(CORE) $(LDFLAGS) $(LDLIBS)
+$(SEQ): verify_tester.c $(CORE) $(HEADERS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -o $@ verify_tester.c $(CORE) $(LDFLAGS) $(LDLIBS)
 
-parallel:
-	$(CC) $(CPPFLAGS) $(CFLAGS) -DHAVE_PARALLEL -pthread -o $(PAR) bench_spmv.c $(CORE) $(PARALLEL_SRC) $(LDFLAGS) $(LDLIBS)
+parallel: $(PAR)
+
+$(PAR): verify_tester.c $(CORE) $(HEADERS) $(PARALLEL_SRC)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -DHAVE_PARALLEL -pthread -o $@ verify_tester.c $(CORE) $(PARALLEL_SRC) $(LDFLAGS) $(LDLIBS)
 
 clean:
 	$(RM) $(SEQ) $(PAR)

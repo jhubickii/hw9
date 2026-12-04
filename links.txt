@@ -1,0 +1,13 @@
+Repository: https://github.com/jhubickii/hw9/tree/benchmarks-report
+
+SuiteSparse Matrix Collection datasets:
+https://sparse.tamu.edu/Bai/mhd4800a
+https://sparse.tamu.edu/LeGresley/LeGresley_4908
+https://sparse.tamu.edu/Bai/mhd4800b
+https://sparse.tamu.edu/Fluorem/GT01R
+https://sparse.tamu.edu/Rommes/nopss_11k
+https://sparse.tamu.edu/VDOL/lowThrust_13
+https://sparse.tamu.edu/Oberwolfach/LF10000
+https://sparse.tamu.edu/Goodwin/Goodwin_054
+https://sparse.tamu.edu/PARSEC/SiO
+https://sparse.tamu.edu/Simon/bbmat

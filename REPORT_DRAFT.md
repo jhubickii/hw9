@@ -2,7 +2,7 @@
 
 ## Goal
 
-Measure how CSR5 sparse matrix–vector multiplication changes with thread count. Compare the sequential CSR5 code with the parallel version on a personal laptop and a university lab computer.
+Measure how CSR5 sparse matrix–vector multiplication changes with thread count on two Windows PCs.
 
 ## Dataset
 
@@ -23,25 +23,28 @@ All ten matrices come from the SuiteSparse Matrix Collection. Nonzero counts bel
 
 ## Hardware
 
-| Property | Personal laptop | University lab computer |
+| Property | Personal laptop | Second Windows PC |
 |---|---|---|
-| CPU | Intel Core i7-1160G7 | Intel Core i7-14700 (2.10 GHz base) |
-| Physical cores | 4 | 20 |
-| Logical processors | 8 | 28 |
-| RAM | 15.73 GiB visible to Windows | 16.0 GB installed (15.7 GB usable) |
-| OS | Windows 11 Pro, build 26300.10075 | Windows 11 Enterprise 26H2, build 26300.9974 |
-| Benchmark runtime and compiler | Record the runtime and compiler used for final runs | To record |
+| CPU | Intel Core i7-1160G7 | AMD Ryzen 7 PRO 7840U (3.30 GHz base) |
+| Physical cores | 4 | 8 |
+| Logical processors | 8 | 16 |
+| RAM | 15.73 GiB visible to Windows | 64 GB installed (59.7 GB usable) |
+| OS | Windows 11 Pro, build 26300.10075 | Windows 11 x64 (build pending) |
+
+The Windows benchmark executable uses GCC 15.2.0 (MSYS2 MinGW-w64), C99, optimization level `-O2`, and POSIX threads. The parallel routine is from the team's merge at `5b612e3`.
 
 ## Method
 
-Load each Matrix Market file, convert COO data to CSR5, and use the same input vector for every version. The driver checks each output row against a direct COO calculation with an absolute tolerance of 1e-7 before and after timing. The timed interval covers SpMV calls and output initialization. File loading, CSR5 conversion, and correctness checks occur outside the timed interval.
+Load each Matrix Market file once, convert COO data to CSR5, and use the same input vector for every version. The driver checks each output row against a direct COO calculation before and after timing. It records rows exceeding an absolute difference of 1e-7 separately. The failure threshold also allows for the rounding error from regrouping sums, using the number of terms and the sum of absolute products in each row. The timed interval includes SpMV calls and output initialization. File loading, CSR5 conversion, and correctness checks occur outside the timed interval.
 
 Use one warm-up call and three trials per matrix and version. Each trial averages 50 calls. Run the sequential version and the parallel version at 1, 2, 4, 8, and 16 threads on each machine. For each matrix and machine, divide the median sequential time by the median parallel time for that thread count. Record the Git commit and compiler version on each computer.
 
 ## Results
 
-Pending final sequential and parallel measurements on both computers. Add the timing table and speedup charts here. Use thread count on the horizontal axis and speedup on the vertical axis. A speedup of 1 means equal execution times.
+The laptop run completed all 180 trials. Its highest measured speedup was 2.01x on SiO at four threads. LF10000 exceeded the strict 1e-7 absolute threshold in the parallel run, with a maximum absolute difference of 0.015625. All laptop results passed the roundoff-aware check. The second PC's results are pending.
 
 ## Discussion
 
-After the runs, identify where parallel execution becomes faster, what happens at 16 threads, and which matrices behave differently across the two computers. Describe the parallel workload split and how it handles rows that span CSR5 tiles.
+Workers take turns owning whole CSR5 tiles and each writes to a private output vector. After joining the workers, the caller adds the private vectors together. A row can span multiple tiles, and the final reduction combines the contributions from all workers that processed that row. The parallel timing includes allocation, thread creation, joins, and the reduction.
+
+Compare measured speedups across matrix sizes, thread counts, and the two computers after both runs are complete.

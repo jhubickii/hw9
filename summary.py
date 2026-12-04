@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("laptop", type=Path)
     parser.add_argument("lab", type=Path)
+    parser.add_argument("--second-label", choices=("lab", "second-pc"), default="lab")
     parser.add_argument("--charts", action="store_true", help="also save PNGs (requires matplotlib)")
     args = parser.parse_args()
 
@@ -23,7 +24,8 @@ def main():
             parser.error("--charts requires Matplotlib. Run without --charts to create the CSV.")
 
     samples = defaultdict(dict)
-    for computer, path in (("laptop", args.laptop), ("lab", args.lab)):
+    computers = ("laptop", args.second_label)
+    for computer, path in zip(computers, (args.laptop, args.lab)):
         with path.open(newline="", encoding="utf-8") as file:
             for row in csv.DictReader(file):
                 if row["computer"] != computer:
@@ -37,7 +39,7 @@ def main():
 
     threads = (1, 2, 4, 8, 16)
     results = []
-    for computer in ("laptop", "lab"):
+    for computer in computers:
         for matrix in MATRICES:
             seq = samples[computer, matrix, "sequential", 1]
             for n in threads:
@@ -55,7 +57,7 @@ def main():
         writer.writerows(results)
 
     if args.charts:
-        for computer in ("laptop", "lab"):
+        for computer in computers:
             fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True, layout="constrained")
             groups = (("Small", MATRICES[:3]), ("Medium", MATRICES[3:7]), ("Large", MATRICES[7:]))
             for ax, (size, names) in zip(axes, groups):

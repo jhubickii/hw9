@@ -16,7 +16,7 @@ PAR = bench-par$(EXE)
 all: $(SEQ)
 
 $(SEQ): bench_spmv.c $(CORE) $(HEADERS)
-	$(CC) $(CPPFLAGS) $(CFLAGS) -o $@ bench_spmv.c $(CORE) $(LDFLAGS) $(LDLIBS)
+	$(CC) $(CPPFLAGS) $(CFLAGS) -pthread -o $@ bench_spmv.c $(CORE) $(LDFLAGS) $(LDLIBS)
 
 parallel:
 	$(CC) $(CPPFLAGS) $(CFLAGS) -DHAVE_PARALLEL -pthread -o $(PAR) bench_spmv.c $(CORE) $(PARALLEL_SRC) $(LDFLAGS) $(LDLIBS)

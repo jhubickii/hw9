@@ -1,11 +1,26 @@
 # Running the HW9 benchmarks
 
-Run these commands from the repository root in Linux or WSL. Use this same checkout or Git commit on both machines.
+Use the same benchmark source on both machines.
+
+## Windows
+
+From MSYS2 MinGW-w64, build with `mingw32-make parallel LDFLAGS=-static`.
+From Command Prompt in the project folder, run:
+
+```cmd
+bench-par.exe --suite datasets laptop > laptop.csv
+```
+
+On the second computer, use `second-pc` instead of `laptop`, or extract the
+Windows benchmark bundle and double-click `Run-Windows-Benchmark.cmd`.
+Each run checks all ten matrices and writes 180 measurements.
+
+## Linux or WSL
 
 ## Build and verify
 
-1. Build the available sequential code with `make`.
-2. Build the parallel driver when the parallel function arrives. If it lives in its own file and uses the prototype in `bench_spmv.c`, use `make parallel PARALLEL_SRC=spmv_parallel.c`, substituting the actual filename. If it lives in `mmul_sparse.c`, use `make parallel`. If the prototype differs, update the call in `bench_spmv.c` to match before building.
+1. Build the sequential executable with `make`.
+2. Build the parallel executable with `make parallel`. It links the team's parallel function from `mmul_sparse.c`.
 3. Set the dataset folder. On Jesse's laptop in WSL use:
 
    ```sh
@@ -51,7 +66,7 @@ cat /etc/os-release
 Once both CSV files are on the same computer, compute medians and speedups:
 
 ```sh
-python3 summary.py results/laptop.csv results/lab.csv
+python3 summary.py results/laptop.csv results/second-pc.csv --second-label second-pc
 ```
 
 This writes `results/speedup.csv`, which you can open in Excel. If Python has

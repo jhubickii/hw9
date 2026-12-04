@@ -29,7 +29,7 @@ All ten matrices come from the SuiteSparse Matrix Collection. Nonzero counts bel
 | Physical cores | 4 | 8 |
 | Logical processors | 8 | 16 |
 | RAM | 15.73 GiB visible to Windows | 64 GB installed (59.7 GB usable) |
-| OS | Windows 11 Pro, build 26300.10075 | Windows 11 x64 (build pending) |
+| OS | Windows 11 Pro, build 26300.10075 | Windows 11 26H2, build 26300.10075 |
 
 The Windows benchmark executable uses GCC 15.2.0 (MSYS2 MinGW-w64), C99, optimization level `-O2`, and POSIX threads. The parallel routine is from the team's merge at `5b612e3`.
 
@@ -37,14 +37,18 @@ The Windows benchmark executable uses GCC 15.2.0 (MSYS2 MinGW-w64), C99, optimiz
 
 Load each Matrix Market file once, convert COO data to CSR5, and use the same input vector for every version. The driver checks each output row against a direct COO calculation before and after timing. It records rows exceeding an absolute difference of 1e-7 separately. The failure threshold also allows for the rounding error from regrouping sums, using the number of terms and the sum of absolute products in each row. The timed interval includes SpMV calls and output initialization. File loading, CSR5 conversion, and correctness checks occur outside the timed interval.
 
-Use one warm-up call and three trials per matrix and version. Each trial averages 50 calls. Run the sequential version and the parallel version at 1, 2, 4, 8, and 16 threads on each machine. For each matrix and machine, divide the median sequential time by the median parallel time for that thread count. Record the Git commit and compiler version on each computer.
+Each machine ran one sequential configuration and five parallel configurations (1, 2, 4, 8, and 16 threads) per matrix. Each of the three trials per configuration used one warm-up call and 50 timed calls. Speedup is the median sequential time divided by the median parallel time for that thread count.
 
 ## Results
 
-The laptop run completed all 180 trials. Its highest measured speedup was 2.01x on SiO at four threads. LF10000 exceeded the strict 1e-7 absolute threshold in the parallel run, with a maximum absolute difference of 0.015625. All laptop results passed the roundoff-aware check. The second PC's results are pending.
+Each computer completed all 180 trials. The laptop peaked at 2.01x on SiO at four threads, while the second PC peaked at 1.79x on bbmat at 16 threads. The parallel implementation beat the sequential baseline in 13 of 50 configurations on the laptop and 14 of 50 on the second PC.
+
+All tested results met the roundoff-aware check. On both computers LF10000 exceeded the strict 1e-7 absolute threshold, with a maximum absolute difference of 0.015625.
+
+[Final report and charts](Report.pdf) · [Raw and summarized measurements](measurements/)
 
 ## Discussion
 
 Workers take turns owning whole CSR5 tiles and each writes to a private output vector. After joining the workers, the caller adds the private vectors together. A row can span multiple tiles, and the final reduction combines the contributions from all workers that processed that row. The parallel timing includes allocation, thread creation, joins, and the reduction.
 
-Compare measured speedups across matrix sizes, thread counts, and the two computers after both runs are complete.
+On each computer, 11 of 15 large-matrix configurations were faster in parallel. None of the small-matrix configurations were faster in parallel. At 16 threads, SiO and bbmat beat the sequential baseline on both computers.
